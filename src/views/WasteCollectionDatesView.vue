@@ -8,6 +8,7 @@ import {
 import HeaderComponent from "@/components/HeaderComponent.vue";
 import {
   IonContent,
+  IonFooter,
   IonIcon,
   IonItem,
   IonLabel,
@@ -134,10 +135,11 @@ const getTimeRangeAndLocation = (date: WasteCollectionDate) => {
 
 const selectedFilter = ref("Alle");
 const filters = computed<string[]>(() => {
-  return [
-    "Alle",
-    ...new Set(wasteCollectionDates.value.map((value) => value.type)).values(),
-  ];
+  const types = [
+    ...new Set(wasteCollectionDates.value.map((value) => value.type)),
+  ].sort((a, b) => a.localeCompare(b));
+
+  return ["Alle", ...types];
 });
 const filteredWasteCollectionDates = computed<WasteCollectionDate[]>(() => {
   if (selectedFilter.value === "Alle") {

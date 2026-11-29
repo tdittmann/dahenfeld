@@ -99,6 +99,7 @@ const imageStyles = computed(() => {
     position: absolute;
     bottom: 10px;
     left: 10px;
+    right: 10px;
     font-size: 1rem;
     line-height: normal;
     color: #fff;

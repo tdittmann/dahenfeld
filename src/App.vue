@@ -38,9 +38,8 @@ const handlePushNotification = async () => {
     await PushNotifications.register();
 
     PushNotifications.addListener("registration", async (token: Token) => {
-      // Workaround needed because this event can be fired multiple times
       const existingToken = localStorage.getItem("notificationToken");
-      if (existingToken === null) {
+      if (existingToken !== token.value) {
         localStorage.setItem("notificationToken", token.value);
         const deviceInfo = await Device.getInfo();
         NotificationService.createNotificationSettings({

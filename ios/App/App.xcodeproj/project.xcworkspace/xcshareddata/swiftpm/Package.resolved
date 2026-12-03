@@ -1,5 +1,5 @@
 {
-  "originHash" : "548ddd1ca0bf3550f5b9ab11f19fd11addcc7756df1493eb0188ec7e495d0fc9",
+  "originHash" : "b12e6d54d8252ccfb262b84890e2761ec39cf3b1b9a4fe5ed79b8bb847ff006c",
   "pins" : [
     {
       "identity" : "abseil-cpp-binary",
@@ -17,6 +17,15 @@
       "state" : {
         "revision" : "97f7d74dd0e8f3d0fe5fc75cc8957aa73bdc948a",
         "version" : "11.3.2"
+      }
+    },
+    {
+      "identity" : "capacitor",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/ionic-team/capacitor.git",
+      "state" : {
+        "revision" : "672f1aa2a7db28d2e337c9f503652dfd1e22da5a",
+        "version" : "9.0.0"
       }
     },
     {

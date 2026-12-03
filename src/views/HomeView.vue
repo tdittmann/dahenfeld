@@ -80,6 +80,7 @@ const login = async () => {
   try {
     await DevModeService.authenticateDevMode(passphrase.value);
     devModeEnabled.value = false;
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
   } catch (error) {
     loginError.value =
       "Ungültiges Passwort. Bitte überprüfen Sie Ihre Eingabe.";

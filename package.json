@@ -19,6 +19,7 @@
     "format:check:ci": "npx prettier --check src"
   },
   "dependencies": {
+    "@capacitor-firebase/messaging": "^8.7.0",
     "@capacitor/android": "^8.6.3",
     "@capacitor/app": "8.1.2",
     "@capacitor/core": "8.6.3",

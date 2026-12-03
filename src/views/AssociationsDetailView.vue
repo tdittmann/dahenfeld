@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {
+  IonButton,
   IonContent,
   IonIcon,
   IonPage,

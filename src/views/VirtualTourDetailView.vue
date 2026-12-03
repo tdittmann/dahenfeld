@@ -3,13 +3,19 @@ import HeaderComponent from "@/components/HeaderComponent.vue";
 import { useRoute } from "vue-router";
 import { nextTick, onMounted, onUnmounted, ref, watch } from "vue";
 import {
+  IonButton,
+  IonButtons,
+  IonCard,
+  IonCardContent,
   IonContent,
+  IonFooter,
   IonIcon,
   IonItem,
   IonLabel,
   IonList,
   IonListHeader,
   IonPage,
+  IonToolbar,
   type ScrollCustomEvent,
   useIonRouter,
 } from "@ionic/vue";
@@ -67,11 +73,13 @@ const handleScroll = (evt: ScrollCustomEvent) => {
   opacityToolbar.value = scrollTop > 194;
 };
 
-const openGoogleMapsLink = (latitude: number, longitude: number) => {
-  window.open(
-    `https://www.google.com/maps/place/${latitude},${longitude}`,
-    "_blank",
-  );
+const openGoogleMapsLink = (latitude?: number, longitude?: number) => {
+  if (latitude && longitude) {
+    window.open(
+      `https://www.google.com/maps/place/${latitude},${longitude}`,
+      "_blank",
+    );
+  }
 };
 
 let gallery: any;
@@ -272,8 +280,8 @@ onUnmounted(() => {
                 v-if="virtualTourStation.longitude"
                 @click="
                   openGoogleMapsLink(
-                    virtualTourStation.latitude,
-                    virtualTourStation.longitude,
+                    virtualTourStation?.latitude,
+                    virtualTourStation?.longitude,
                   )
                 "
               >
@@ -467,6 +475,7 @@ onUnmounted(() => {
   .text {
     color: #fff;
     --color: #fff;
+    font-size: 0.75rem;
   }
 }
 </style>

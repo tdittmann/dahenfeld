@@ -20,7 +20,7 @@ import {
   NotificationService,
 } from "@/services/NotificationService.ts";
 import { Capacitor } from "@capacitor/core";
-import { PushNotifications, type Token } from "@capacitor/push-notifications";
+import { FirebaseMessaging } from "@capacitor-firebase/messaging";
 
 const router = useIonRouter();
 
@@ -154,8 +154,8 @@ onMounted(() => {
 /* ANDROID & iOS Notifications           */
 /***********************************/
 const handleSmartphoneNotifications = async () => {
-  if (Capacitor.isPluginAvailable("PushNotifications")) {
-    const permStatus = await PushNotifications.checkPermissions();
+  if (Capacitor.isPluginAvailable("FirebaseMessaging")) {
+    const permStatus = await FirebaseMessaging.checkPermissions();
     console.log("Permission status: ", permStatus);
     switch (permStatus.receive) {
       case "granted":
@@ -168,6 +168,7 @@ const handleSmartphoneNotifications = async () => {
         notificationState.value = NotificationState.DENIED;
         break;
       case "prompt":
+      case "prompt-with-rationale":
         // No decision made by the user
         notificationState.value = NotificationState.DEFAULT;
         break;
@@ -176,14 +177,25 @@ const handleSmartphoneNotifications = async () => {
 };
 
 const askForSmartphoneNotificationPermission = async () => {
-  if (Capacitor.isPluginAvailable("PushNotifications")) {
-    const status = await PushNotifications.requestPermissions();
+  if (Capacitor.isPluginAvailable("FirebaseMessaging")) {
+    const status = await FirebaseMessaging.requestPermissions();
 
     if (status.receive === "granted") {
-      await PushNotifications.register();
+      try {
+        const res = await FirebaseMessaging.getToken();
+        if (res.token) {
+          localStorage.setItem("notificationToken", res.token);
+          notificationSettings.value.registration_id = res.token;
+          notificationState.value = NotificationState.GRANTED;
+          createNotificationSettings();
+        }
+      } catch (error) {
+        console.error("Error retrieving FCM token:", error);
+      }
 
-      PushNotifications.addListener("registration", (token: Token) => {
-        localStorage.setItem("notificationToken", token.value);
+      await FirebaseMessaging.addListener("tokenReceived", (event) => {
+        localStorage.setItem("notificationToken", event.token);
+        notificationSettings.value.registration_id = event.token;
         notificationState.value = NotificationState.GRANTED;
         createNotificationSettings();
       });
@@ -194,7 +206,19 @@ const askForSmartphoneNotificationPermission = async () => {
 };
 
 const loadSmartphoneNotificationToken = async () => {
-  const token = localStorage.getItem("notificationToken");
+  let token = localStorage.getItem("notificationToken");
+  if (!token && Capacitor.isPluginAvailable("FirebaseMessaging")) {
+    try {
+      const res = await FirebaseMessaging.getToken();
+      if (res.token) {
+        token = res.token;
+        localStorage.setItem("notificationToken", token);
+      }
+    } catch (error) {
+      console.error("Could not fetch FCM token:", error);
+    }
+  }
+
   if (token) {
     notificationSettings.value.registration_id = token;
   } else {

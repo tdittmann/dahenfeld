@@ -8,6 +8,7 @@ import {
 import HeaderComponent from "@/components/HeaderComponent.vue";
 import {
   IonContent,
+  IonFooter,
   IonIcon,
   IonItem,
   IonLabel,
@@ -134,10 +135,11 @@ const getTimeRangeAndLocation = (date: WasteCollectionDate) => {
 
 const selectedFilter = ref("Alle");
 const filters = computed<string[]>(() => {
-  return [
-    "Alle",
-    ...new Set(wasteCollectionDates.value.map((value) => value.type)).values(),
-  ];
+  const types = [
+    ...new Set(wasteCollectionDates.value.map((value) => value.type)),
+  ].sort((a, b) => a.localeCompare(b));
+
+  return ["Alle", ...types];
 });
 const filteredWasteCollectionDates = computed<WasteCollectionDate[]>(() => {
   if (selectedFilter.value === "Alle") {
@@ -252,10 +254,10 @@ $color-pollutants: #e53935;
   }
 
   .waste-card {
-    min-width: 110px;
+    min-width: 125px;
     height: 125px;
     border-radius: 16px;
-    padding: 8px;
+    padding: 4px;
     color: #fff;
     display: flex;
     flex-direction: column;

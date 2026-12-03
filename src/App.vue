@@ -11,7 +11,7 @@ import { onMounted } from "vue";
 import { useRoute } from "vue-router";
 import { App } from "@capacitor/app";
 import { Capacitor } from "@capacitor/core";
-import { PushNotifications, type Token } from "@capacitor/push-notifications";
+import { FirebaseMessaging } from "@capacitor-firebase/messaging";
 import { Device } from "@capacitor/device";
 import { NotificationService } from "@/services/NotificationService.ts";
 
@@ -27,33 +27,44 @@ useBackButton(10, () => {
   }
 });
 
+const saveNotificationToken = async (tokenValue: string) => {
+  const existingToken = localStorage.getItem("notificationToken");
+  if (existingToken !== tokenValue) {
+    localStorage.setItem("notificationToken", tokenValue);
+    const deviceInfo = await Device.getInfo();
+    NotificationService.createNotificationSettings({
+      registration_id: tokenValue,
+      os: deviceInfo.platform,
+    });
+  }
+};
+
 const handlePushNotification = async () => {
-  if (Capacitor.isPluginAvailable("PushNotifications")) {
-    const permStatus = await PushNotifications.checkPermissions();
+  if (Capacitor.isPluginAvailable("FirebaseMessaging")) {
+    const permStatus = await FirebaseMessaging.checkPermissions();
 
     if (permStatus.receive === "prompt") {
-      await PushNotifications.requestPermissions();
+      await FirebaseMessaging.requestPermissions();
     }
 
-    await PushNotifications.register();
-
-    PushNotifications.addListener("registration", async (token: Token) => {
-      // Workaround needed because this event can be fired multiple times
-      const existingToken = localStorage.getItem("notificationToken");
-      if (existingToken === null) {
-        localStorage.setItem("notificationToken", token.value);
-        const deviceInfo = await Device.getInfo();
-        NotificationService.createNotificationSettings({
-          registration_id: token.value,
-          os: deviceInfo.platform,
-        });
+    try {
+      const { token } = await FirebaseMessaging.getToken();
+      if (token) {
+        await saveNotificationToken(token);
       }
+    } catch (error) {
+      console.error("Error retrieving FCM token:", error);
+    }
+
+    await FirebaseMessaging.addListener("tokenReceived", async (event) => {
+      await saveNotificationToken(event.token);
     });
 
-    PushNotifications.addListener(
-      "pushNotificationActionPerformed",
+    await FirebaseMessaging.addListener(
+      "notificationActionPerformed",
       (notification) => {
-        const data = notification.notification.data;
+        const data = notification.notification.data as
+          { type?: string } | undefined;
 
         // Navigate to a specific page depending on the type
         if (data && data.type) {
@@ -74,10 +85,6 @@ const handlePushNotification = async () => {
         }
       },
     );
-
-    PushNotifications.addListener("registrationError", (error: any) => {
-      console.error("Error on registration: " + JSON.stringify(error));
-    });
   }
 };
 

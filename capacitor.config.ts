@@ -12,6 +12,9 @@ const config: CapacitorConfig = {
     EdgeToEdge: {
       backgroundColor: "#111c45",
     },
+    FirebaseMessaging: {
+      presentationOptions: ["badge", "sound", "alert"],
+    },
   },
 };
 

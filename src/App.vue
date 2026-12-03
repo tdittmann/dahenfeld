@@ -64,8 +64,7 @@ const handlePushNotification = async () => {
       "notificationActionPerformed",
       (notification) => {
         const data = notification.notification.data as
-          | { type?: string }
-          | undefined;
+          { type?: string } | undefined;
 
         // Navigate to a specific page depending on the type
         if (data && data.type) {

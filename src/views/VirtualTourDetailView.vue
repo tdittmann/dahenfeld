@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import HeaderComponent from "@/components/HeaderComponent.vue";
-import {useRoute} from "vue-router";
-import {nextTick, onMounted, onUnmounted, ref, watch} from "vue";
+import { useRoute } from "vue-router";
+import { nextTick, onMounted, onUnmounted, ref, watch } from "vue";
 import {
   IonButton,
   IonButtons,
@@ -33,8 +33,8 @@ import {
   playCircleOutline,
   volumeHighOutline,
 } from "ionicons/icons";
-import {Swiper, SwiperSlide} from "swiper/vue";
-import {Navigation, Pagination} from "swiper/modules";
+import { Swiper, SwiperSlide } from "swiper/vue";
+import { Navigation, Pagination } from "swiper/modules";
 import lightGallery from "lightgallery";
 import "lightgallery/css/lightgallery.css";
 import "lightgallery/css/lg-zoom.css";
@@ -55,16 +55,16 @@ const loadVirtualTourStation = (identifier: string) => {
   });
 
   VirtualTourService.loadStationById(identifier)
-      .then((data: VirtualTourStation | undefined) => {
-        if (data) {
-          virtualTourStation.value = data;
-        } else {
-          router.push("/virtual-tour");
-        }
-      })
-      .finally(() => {
-        loading.value = false;
-      });
+    .then((data: VirtualTourStation | undefined) => {
+      if (data) {
+        virtualTourStation.value = data;
+      } else {
+        router.push("/virtual-tour");
+      }
+    })
+    .finally(() => {
+      loading.value = false;
+    });
 };
 
 const opacityToolbar = ref<boolean>(false);
@@ -76,8 +76,8 @@ const handleScroll = (evt: ScrollCustomEvent) => {
 const openGoogleMapsLink = (latitude?: number, longitude?: number) => {
   if (latitude && longitude) {
     window.open(
-        `https://www.google.com/maps/place/${latitude},${longitude}`,
-        "_blank",
+      `https://www.google.com/maps/place/${latitude},${longitude}`,
+      "_blank",
     );
   }
 };
@@ -172,30 +172,30 @@ onUnmounted(() => {
 <template>
   <IonPage>
     <HeaderComponent
-        class="header"
-        :title="opacityToolbar ? virtualTourStation?.title : ''"
-        :transparentBackground="!opacityToolbar"
+      class="header"
+      :title="opacityToolbar ? virtualTourStation?.title : ''"
+      :transparentBackground="!opacityToolbar"
     />
 
     <IonContent @ionScroll="handleScroll" :scrollEvents="true">
-      <LoadingComponent :loading="loading"/>
+      <LoadingComponent :loading="loading" />
 
       <template v-if="virtualTourStation">
         <div id="lightgallery">
           <swiper
-              :modules="[Pagination, Navigation]"
-              :pagination="{ clickable: true }"
-              :navigation="true"
-              :slides-per-view="1"
+            :modules="[Pagination, Navigation]"
+            :pagination="{ clickable: true }"
+            :navigation="true"
+            :slides-per-view="1"
           >
             <swiper-slide
-                v-for="(image, index) in virtualTourStation.images"
-                :key="image.image"
+              v-for="(image, index) in virtualTourStation.images"
+              :key="image.image"
             >
               <a @click.prevent="openGalleryAtIndex(index)">
                 <div
-                    class="swiper-container"
-                    :style="{ backgroundImage: `url(${image.image})` }"
+                  class="swiper-container"
+                  :style="{ backgroundImage: `url(${image.image})` }"
                 >
                   <div class="container slide-container">
                     <div v-if="image?.copyright" class="image-copyright">
@@ -211,8 +211,8 @@ onUnmounted(() => {
         <div class="container">
           <div class="header-section">
             <div
-                class="category-id"
-                :class="[`station-category__${virtualTourStation.category}`]"
+              class="category-id"
+              :class="[`station-category__${virtualTourStation.category}`]"
             >
               {{ virtualTourStation.id }}
             </div>
@@ -228,24 +228,24 @@ onUnmounted(() => {
             <ion-card-content class="audio-container">
               <div class="audio-info">
                 <ion-icon
-                    :icon="volumeHighOutline"
-                    class="audio-icon"
+                  :icon="volumeHighOutline"
+                  class="audio-icon"
                 ></ion-icon>
                 <div>
                   <strong>Audio-Guide</strong>
                   <p class="audio-subtitle">
                     {{
                       isPlaying
-                          ? "Spielt ab..."
-                          : "Beschreibung vorlesen lassen"
+                        ? "Spielt ab..."
+                        : "Beschreibung vorlesen lassen"
                     }}
                   </p>
                 </div>
               </div>
               <ion-button fill="clear" size="large" @click="toggleAudio">
                 <ion-icon
-                    :icon="isPlaying ? pauseCircleOutline : playCircleOutline"
-                    color="primary"
+                  :icon="isPlaying ? pauseCircleOutline : playCircleOutline"
+                  color="primary"
                 ></ion-icon>
               </ion-button>
             </ion-card-content>
@@ -255,12 +255,12 @@ onUnmounted(() => {
         <div class="historic-background">
           <div class="container">
             <div
-                class="virtual-tour-station__description"
-                v-html="virtualTourStation.description"
+              class="virtual-tour-station__description"
+              v-html="virtualTourStation.description"
             />
             <div
-                v-if="virtualTourStation.author"
-                class="virtual-tour-station__author"
+              v-if="virtualTourStation.author"
+              class="virtual-tour-station__author"
             >
               {{ virtualTourStation.author }}
             </div>
@@ -275,10 +275,10 @@ onUnmounted(() => {
               </ion-list-header>
 
               <ion-item
-                  class="virtual-tour-station__links__item"
-                  :button="true"
-                  v-if="virtualTourStation.longitude"
-                  @click="
+                class="virtual-tour-station__links__item"
+                :button="true"
+                v-if="virtualTourStation.longitude"
+                @click="
                   openGoogleMapsLink(
                     virtualTourStation?.latitude,
                     virtualTourStation?.longitude,
@@ -298,32 +298,32 @@ onUnmounted(() => {
       <ion-toolbar class="station-navigation">
         <ion-buttons slot="start" v-if="!loading && virtualTourStation.id > 1">
           <ion-button
-              @click="navigateTo(Number(virtualTourStation.id) - 1)"
-              class="text"
+            @click="navigateTo(Number(virtualTourStation.id) - 1)"
+            class="text"
           >
             <ion-icon
-                class="text"
-                slot="start"
-                :icon="chevronBackOutline"
+              class="text"
+              slot="start"
+              :icon="chevronBackOutline"
             ></ion-icon>
             Vorherige Station
           </ion-button>
         </ion-buttons>
         <ion-buttons
-            slot="end"
-            v-if="
+          slot="end"
+          v-if="
             !loading && Number(virtualTourStation.id) !== maxIdOfVirtualStation
           "
         >
           <ion-button
-              class="text"
-              @click="navigateTo(Number(virtualTourStation.id) + 1)"
+            class="text"
+            @click="navigateTo(Number(virtualTourStation.id) + 1)"
           >
             Nächste Station
             <ion-icon
-                class="text"
-                slot="end"
-                :icon="chevronForwardOutline"
+              class="text"
+              slot="end"
+              :icon="chevronForwardOutline"
             ></ion-icon>
           </ion-button>
         </ion-buttons>

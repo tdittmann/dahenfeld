@@ -84,17 +84,9 @@ const openStationDetail = (id: number) => {
       <div class="speech-bubble__content">
         <h2>{{ selectedStation.title }}</h2>
         <h3>{{ selectedStation.subTitle }}</h3>
-
-        <p
-          v-html="
-            selectedStation.description.split(' ').slice(0, 35).join(' ') +
-            '...'
-          "
-        ></p>
-
         <div class="speech-bubble__read-more">
           <ion-button @click="openStationDetail(selectedStation.id)">
-            Weiterlesen
+            Mehr Informationen
           </ion-button>
         </div>
       </div>

@@ -254,10 +254,10 @@ $color-pollutants: #e53935;
   }
 
   .waste-card {
-    min-width: 110px;
+    min-width: 125px;
     height: 125px;
     border-radius: 16px;
-    padding: 8px;
+    padding: 4px;
     color: #fff;
     display: flex;
     flex-direction: column;

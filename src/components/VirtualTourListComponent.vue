@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import { ref } from "vue";
 import type { VirtualTourStation } from "@/services/VirtualTourService.ts";
-import { IonCol, IonGrid, IonRow, useIonRouter } from "@ionic/vue";
+import { IonCol, IonGrid, IonIcon, IonRow, useIonRouter } from "@ionic/vue";
+import { informationCircleOutline } from "ionicons/icons";
 import HeaderBannerComponent from "@/components/HeaderBannerComponent.vue";
 
 type Props = {
@@ -9,6 +11,12 @@ type Props = {
 const props = defineProps<Props>();
 
 const router = useIonRouter();
+const activeCopyrightStationId = ref<number | null>(null);
+
+const toggleCopyright = (id: number) => {
+  activeCopyrightStationId.value =
+    activeCopyrightStationId.value === id ? null : id;
+};
 
 const openStationDetail = (id: number) => {
   router.push(`/historischer-rundgang/${id}`);
@@ -44,8 +52,24 @@ const openStationDetail = (id: number) => {
                   <div
                     v-if="station.images[0]?.copyright"
                     class="virtual-tour-station__info__image-copyright"
+                    :class="{
+                      'is-active': activeCopyrightStationId === station.id,
+                    }"
+                    tabindex="0"
+                    role="button"
+                    :aria-label="`Copyright: ${station.images[0].copyright}`"
+                    @click.stop="toggleCopyright(station.id)"
+                    @blur="activeCopyrightStationId = null"
                   >
-                    Foto: {{ station.images[0].copyright }}
+                    <ion-icon
+                      :icon="informationCircleOutline"
+                      class="virtual-tour-station__info__image-copyright-icon"
+                    />
+                    <div
+                      class="virtual-tour-station__info__image-copyright-tooltip"
+                    >
+                      Foto: {{ station.images[0].copyright }}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -112,9 +136,50 @@ const openStationDetail = (id: number) => {
     }
 
     &__image-copyright {
-      font-size: 0.7rem;
-      min-width: 100px;
-      text-align: right;
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      outline: none;
+
+      &-icon {
+        font-size: 1.3rem;
+        cursor: pointer;
+        opacity: 0.85;
+        transition: opacity 0.2s ease;
+
+        &:hover {
+          opacity: 1;
+        }
+      }
+
+      &-tooltip {
+        display: none;
+        position: absolute;
+        bottom: calc(100% + 6px);
+        right: 0;
+        width: 200px;
+        background: rgba(0, 0, 0, 0.85);
+        backdrop-filter: blur(4px);
+        color: #fff;
+        padding: 6px 10px;
+        border-radius: 4px;
+        font-size: 0.75rem;
+        font-weight: normal;
+        line-height: 1.35;
+        text-align: left;
+        white-space: normal;
+        word-break: break-word;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        z-index: 10;
+        pointer-events: none;
+      }
+
+      &:hover &-tooltip,
+      &:focus-within &-tooltip,
+      &.is-active &-tooltip {
+        display: block;
+      }
     }
   }
 }

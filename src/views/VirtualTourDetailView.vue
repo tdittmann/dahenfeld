@@ -3,13 +3,19 @@ import HeaderComponent from "@/components/HeaderComponent.vue";
 import {useRoute} from "vue-router";
 import {nextTick, onMounted, onUnmounted, ref, watch} from "vue";
 import {
+  IonButton,
+  IonButtons,
+  IonCard,
+  IonCardContent,
   IonContent,
+  IonFooter,
   IonIcon,
   IonItem,
   IonLabel,
   IonList,
   IonListHeader,
   IonPage,
+  IonToolbar,
   type ScrollCustomEvent,
   useIonRouter,
 } from "@ionic/vue";
